@@ -63,6 +63,10 @@ Geen veiligheidsrendement en geen kosten. Later: kaart (GeoJSON met LineStrings 
    datamodel zijn ongewijzigd, zonder hergebruik van VRTOOL-klassen. Definitieve plek volgt bij de herstructurering.
 2. UI (Streamlit): invoer (bewerkbaar raster, plakken uit Excel), controle, scenario (acties per vak, N/R/budget, R-override),
    gevoeligheid (`nr_matrix`, `min_R_for_norm`, `bandwidth`), vergelijking, export.
+   *Eerste versie uitgevoerd:* lokale Streamlit-app (`src/vrlite/ui.py`) met dummyvoorbeelden
+   en Excel-upload in sessiegeheugen, controle, N/R/budget en acties, en resultaten per normtraject/zichtjaar.
+   Geen verzwakking, ook niet in het uitgangsscenario. Bewerkbare invoertabellen,
+   gevoeligheid en export blijven vervolgstappen.
 3. Voorstelmotor (`propose(...) -> Scenario`) zoals in `docs/ontwerp.md`.
 4. Kaart: GeoJSON, kleur per vak op `p_vak`, `aandeel_traject`, `dbeta` of actie; klikken om te ontzien = `Scenario.spare()`.
 5. STPH-uittredepunten: aparte tabel `punten` en assemblagemodule (worst-first met window of vakgemiddelde; keuze nog open).

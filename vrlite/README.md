@@ -3,8 +3,8 @@
 Verkenning van de **trajectfaalkans** bij het (gedeeltelijk) versterken en **ontzien** van dijkvakken, zonder kosten.
 Gegeneraliseerd uit de Excel-POC voor SHZ (Westeinde / Korenaer / Ketensedijk) en getest op ZWO Weurt–Deest.
 
-Dit is **fase 1 en 2** van het ontwerp: rekenkern, invoer (Excel), validatie/consistentiecheck, N×R-gevoeligheid,
-scenario-vergelijking en acceptatietests. De Streamlit-UI, voorstelmotor, kaart en uittredepunten staan in
+Dit omvat **fase 1 en 2** en de eerste lokale UI van **fase 3**: rekenkern, invoer (Excel), validatie/consistentiecheck, N×R-gevoeligheid,
+scenario-vergelijking en acceptatietests. Verdere UI-uitbreidingen, voorstelmotor, kaart en uittredepunten staan in
 [docs/ontwerp.md](docs/ontwerp.md).
 
 ## Snel starten
@@ -21,6 +21,49 @@ pixi run -e dev vrlite run vrlite/examples/dummy/zwo/zwo_project.xlsx --out resu
 ```
 
 Zonder pixi: `pip install -e ./vrlite[test]`.
+
+## Lokale UI
+
+Start vanuit de repositoryroot:
+
+```bash
+pixi run -e ui vrlite-ui
+```
+
+Open `http://127.0.0.1:8501`. De taak bindt alleen op localhost en schakelt
+Streamlit-gebruiksstatistieken uit. Zonder pixi: installeer `vrlite[ui,test]` en start
+`python -m streamlit run vrlite/src/vrlite/ui.py --server.address=127.0.0.1 --browser.gatherUsageStats=false`.
+
+1. Kies **POC dummy**, **ZWO dummy** of **Eigen Excel**, en klik **Open project**.
+   Ook originele invoer kan expliciet via een upload worden geopend; de app opent deze nooit automatisch.
+2. Kies uitgangsscenario, normtraject en zichtjaar. Bekijk **Controle**:
+   fouten blokkeren doorrekenen, waarschuwingen en aannames blijven zichtbaar.
+3. Pas op **Scenario** N, R en budget per mechanisme aan, en kies per vak/mechanisme
+   behouden, versterken of ontzien. Vaknamen en invoer-beta's zijn niet bewerkbaar.
+   Bestaande vaste streef-beta's, ontwerpjaren en R-overrides blijven behouden;
+   bij vaste streef-beta's worden N en budget niet gebruikt.
+4. Klik **Toepassen en doorrekenen** en bekijk **Resultaat**: trajectkans versus norm,
+   vergelijking met het uitgangsscenario, mechanismebijdragen en vakdetails.
+
+Beide scenario's gebruiken altijd `allow_weakening=False`. Een import met deze vlag
+aan krijgt een expliciete waarschuwing. Alle scenariojaren worden doorgerekend;
+het gekozen zichtjaar filtert alleen de weergave, niet het ontwerpjaar.
+
+Uploads, wijzigingen en resultaten blijven in het lokale sessiegeheugen: geen
+gedeelde datacache, automatische opslag of overschrijven van originele bestanden.
+Een nieuw project of uitgangsscenario wist oude resultaten. Formulierwijzigingen
+zijn pas na toepassen verwerkt; resultaten worden daarom als *laatst toegepast*
+gelabeld. Ongeldige ingediende wijzigingen wissen het resultaat.
+Deze eerste versie biedt geen download, spreadsheeteditor, kaart of voorstelmotor.
+
+UI-tests (Streamlit AppTest) en de bestaande regressietests:
+
+```bash
+pixi run -e ui pytest vrlite/tests
+```
+
+De gewone testomgeving blijft zonder Streamlit bruikbaar; alleen de UI-tests
+worden daar overgeslagen.
 
 Leid je op Windows de uitvoer van de CLI om (naar een bestand of pipe), zet dan `PYTHONUTF8=1`; anders stopt het printen
 van `β` met een `UnicodeEncodeError`.

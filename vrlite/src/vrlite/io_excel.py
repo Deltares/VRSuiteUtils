@@ -200,6 +200,7 @@ def _int(x):
 
 
 def load_project(path) -> Project:
+    """Lees een pad of een binaire werkmapstream, zonder tussenbestand."""
     wb = load_workbook(path, data_only=True)
     nt = _read(wb, "Normtrajecten", SHEETS["Normtrajecten"])
     vk = _read(wb, "Vakken", SHEETS["Vakken"])
@@ -226,7 +227,12 @@ def load_project(path) -> Project:
     sc_df = _read(wb, "Scenarios", SHEETS["Scenarios"], required=False)
     sm_df = _read(wb, "ScenarioMechanismen", SHEETS["ScenarioMechanismen"], required=False)
     ac_df = _read(wb, "Acties", SHEETS["Acties"], required=False)
-    proj = Project.create(Path(path).stem, years, nt, vk, vm, bt, mechs)
+    name = (
+        Path(path).stem
+        if isinstance(path, (str, Path))
+        else Path(getattr(path, "name", "upload.xlsx")).stem
+    )
+    proj = Project.create(name, years, nt, vk, vm, bt, mechs)
     for _, r in sc_df.iterrows():
         yrs = [int(float(y)) for y in _str(r["jaren"]).replace(";", ",").split(",") if y.strip()] or None
         s = Scenario(str(r["scenario"]), _str(r["omschrijving"]), years=yrs,

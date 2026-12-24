@@ -11,7 +11,7 @@ dependencies = ["numpy", "pandas", "scipy", "openpyxl"]
 
 [project.optional-dependencies]
 test = ["pytest"]
-ui = ["streamlit"]          # fase 3
+ui = ["streamlit>=1.42,<2"]
 map = ["geopandas", "pydeck"]  # fase 5
 
 [project.scripts]

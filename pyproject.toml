@@ -32,6 +32,7 @@ platforms = ["win-64"]
 
 [tool.pixi.dependencies]
 python = ">=3.12, <3.14"
+python-multipart = ">=0.0.10,<0.0.19"
 geopandas = ">=1.0.1"
 numpy = ">=1.24.3"
 seaborn = ">=0.12.2"
@@ -73,10 +74,17 @@ python = "3.12.*"
 [tool.pixi.feature.py313.dependencies]
 python = "3.13.*"
 
+[tool.pixi.feature.ui.dependencies]
+streamlit = ">=1.42,<2"
+
+[tool.pixi.feature.ui.tasks]
+vrlite-ui = "python -m streamlit run vrlite/src/vrlite/ui.py --server.address=127.0.0.1 --server.headless=true --browser.gatherUsageStats=false"
+
 [tool.pixi.environments]
 default = { solve-group = "default" }
 test = { features = ["test"], solve-group = "default" }
 dev = { features = ["dev", "test"], solve-group = "default" }
+ui = { features = ["ui", "test"], solve-group = "default" }
 py312 = ["py312", "default"]
 py313 = ["py313", "default"]
 

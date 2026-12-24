@@ -164,6 +164,18 @@ def test_shared_poc_workbook_matches_default_dummy_csv():
         )
 
 
+def test_excel_upload_can_be_loaded_without_saving(tmp_path):
+    from io import BytesIO
+
+    p, sc = load_poc()
+    path = save_project(p, tmp_path / "upload.xlsx")
+    q = load_project(BytesIO(path.read_bytes()))
+    assert q.name == "upload"
+    assert evaluate(q, q.scenarios["Scenario 0"]).p_total() == pytest.approx(
+        evaluate(p, sc["Scenario 0"]).p_total(), rel=1e-12
+    )
+
+
 def test_roundtrip_keeps_dict_target_beta_and_overrides(tmp_path):
     p = mini_project([("A", "STPH", 2035, 3.0)], years=(2035,))
     s = Scenario(
