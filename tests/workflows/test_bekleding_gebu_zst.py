@@ -1,4 +1,5 @@
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -6,7 +7,7 @@ import pytest
 
 import preprocessing.api as api
 from preprocessing.common_functions import read_config_file
-from tests import test_data
+from tests import test_data, test_results
 
 
 @pytest.mark.parametrize(
@@ -17,7 +18,9 @@ from tests import test_data
         pytest.param("13-6", id="13-6"),
     ],
 )
-def test_bekleding_gebu_zst(project_folder: str, tmp_path, monkeypatch):
+def test_bekleding_gebu_zst(
+    project_folder: str, tmp_path, monkeypatch, request: pytest.FixtureRequest
+):
     # read_config_file changes the working directory; restore it after the test.
     monkeypatch.chdir(Path.cwd())
     config_path = test_data.joinpath(project_folder, "preprocessor.config")
@@ -27,6 +30,11 @@ def test_bekleding_gebu_zst(project_folder: str, tmp_path, monkeypatch):
     output_dir = tmp_path / relative_output
 
     api.run_gebu_zst(config_path, tmp_path)
+
+    saved_results = test_results / request.node.name
+    if saved_results.exists():
+        shutil.rmtree(saved_results)
+    shutil.copytree(tmp_path, saved_results)
 
     expected_files = {
         file.name
