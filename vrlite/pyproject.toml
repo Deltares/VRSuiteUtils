@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vrlite"
+version = "0.1.0"
+description = "VRTOOL-Lite: trajectfaalkans bij versterken en ontzien van dijkvakken (zonder kosten)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scipy", "openpyxl"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+ui = ["streamlit"]          # fase 3
+map = ["geopandas", "pydeck"]  # fase 5
+
+[project.scripts]
+vrlite = "vrlite.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vrlite"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

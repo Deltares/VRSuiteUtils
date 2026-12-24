@@ -216,6 +216,7 @@ environments:
       - pypi: direct+https://github.com/Deltares/Veiligheidsrendement/releases/download/v1.2.0/vrtool-1.2.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ad/e4/8d97cca767bcc1be76d16fb76951608305561c6e056811587f36cb1316a8/werkzeug-3.1.5-py3-none-any.whl
       - pypi: ./
+      - pypi: ./vrlite
   dev:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -546,6 +547,7 @@ environments:
       - pypi: direct+https://github.com/Deltares/Veiligheidsrendement/releases/download/v1.2.0/vrtool-1.2.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ad/e4/8d97cca767bcc1be76d16fb76951608305561c6e056811587f36cb1316a8/werkzeug-3.1.5-py3-none-any.whl
       - pypi: ./
+      - pypi: ./vrlite
   py312:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -761,6 +763,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/ad/e4/8d97cca767bcc1be76d16fb76951608305561c6e056811587f36cb1316a8/werkzeug-3.1.5-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2e/54/647ade08bf0db230bfea292f893923872fd20be6ac6f53b2b936ba839d75/zipp-3.23.0-py3-none-any.whl
       - pypi: ./
+      - pypi: ./vrlite
   py313:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -976,6 +979,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/ad/e4/8d97cca767bcc1be76d16fb76951608305561c6e056811587f36cb1316a8/werkzeug-3.1.5-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2e/54/647ade08bf0db230bfea292f893923872fd20be6ac6f53b2b936ba839d75/zipp-3.23.0-py3-none-any.whl
       - pypi: ./
+      - pypi: ./vrlite
   test:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -1205,6 +1209,7 @@ environments:
       - pypi: direct+https://github.com/Deltares/Veiligheidsrendement/releases/download/v1.2.0/vrtool-1.2.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ad/e4/8d97cca767bcc1be76d16fb76951608305561c6e056811587f36cb1316a8/werkzeug-3.1.5-py3-none-any.whl
       - pypi: ./
+      - pypi: ./vrlite
 packages:
 - conda: https://conda.anaconda.org/conda-forge/win-64/_openmp_mutex-4.5-2_gnu.conda
   build_number: 8
@@ -4633,7 +4638,7 @@ packages:
 - pypi: ./
   name: preprocessing
   version: 1.3.0
-  sha256: 8d0259c3e519a6d888dc3653c8e1ac863b1ef6f8ee539faf7fd56c2b2b4ce008
+  sha256: e70d92f3e516c547ae2625f112618b706e6f40ace02f9bc4365ea9654f3bd0d6
   requires_dist:
   - geopandas
   - numpy
@@ -6206,6 +6211,20 @@ packages:
   - dash-bootstrap-components
   - openturns
   requires_python: '>=3.12,<3.14'
+- pypi: ./vrlite
+  name: vrlite
+  version: 0.1.0
+  sha256: c4c5f6296a9bd859af0adeae7d8dc94a6a439c00ce610d4a620f9ac786590df3
+  requires_dist:
+  - numpy
+  - pandas
+  - scipy
+  - openpyxl
+  - pytest ; extra == 'test'
+  - streamlit ; extra == 'ui'
+  - geopandas ; extra == 'map'
+  - pydeck ; extra == 'map'
+  requires_python: '>=3.10'
 - pypi: direct+https://github.com/Deltares/Veiligheidsrendement/releases/download/v1.2.0/vrtool-1.2.0-py3-none-any.whl
   name: vrtool
   version: 1.2.0

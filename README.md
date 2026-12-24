@@ -4,6 +4,8 @@ This repository contains preprocessing tools to process input from a WBI assessm
 
 The current version that this repository pertains to is VRTOOL v1.2.0
 
+The subfolder [vrlite](vrlite/README.md) contains VRTOOL-Lite, a standalone package (documentation in Dutch) to explore the failure probability of a dike trajectory when strengthening or sparing individual sections, without costs.
+
 ## How do I get set up? ##
 Installation instructions are found [here](https://deltares-research.github.io/VrtoolDocumentation/Installaties/index.html) for general users. 
 

@@ -24,6 +24,7 @@ allow-direct-references = true
 [tool.pixi.pypi-dependencies]
 build = "*"
 preprocessing = { path=".", editable=true }
+vrlite = { path="vrlite", editable=true }
 
 [tool.pixi.workspace]
 channels = ["conda-forge"]

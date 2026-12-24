@@ -64,3 +64,6 @@ tests/test_results/
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+# Confidential VRLite input and reference data (local only).
+/vrlite/examples/original/
