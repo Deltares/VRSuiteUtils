@@ -1,31 +1,43 @@
-import preprocessing.api as api
-import filecmp
+import json
+from pathlib import Path
 
-import preprocessing.api as api
+import numpy as np
 import pytest
-import shutil
+
+import preprocessing.api as api
+from preprocessing.common_functions import read_config_file
+from tests import test_data
 
 
-from tests import test_data, test_results
+@pytest.mark.parametrize(
+    "project_folder",
+    [
+        pytest.param("31-1_v2", id="31-1"),
+        pytest.param("35-1", id="35-1"),
+        pytest.param("13-6", id="13-6"),
+    ],
+)
+def test_bekleding_gebu_zst(project_folder: str, tmp_path, monkeypatch):
+    # read_config_file changes the working directory; restore it after the test.
+    monkeypatch.chdir(Path.cwd())
+    config_path = test_data.joinpath(project_folder, "preprocessor.config")
+    parameters = read_config_file(config_path, ["output_map_bekleding"])
+    relative_output = Path(parameters["output_map_bekleding"])
+    reference_dir = config_path.parent / relative_output
+    output_dir = tmp_path / relative_output
 
-@pytest.mark.parametrize("project_folder",
-                         [pytest.param("31-1_v2", id = '31-1'), 
-                          pytest.param("35-1", id = '35-1'),
-                          pytest.param("13-6", id = '13-6'),])
-def test_bekleding_gebu_zst(project_folder:str,  request: pytest.FixtureRequest):
-    #specify the output path for results:
-    _output_path = test_results.joinpath(request.node.name)
-    if _output_path.exists():
-        shutil.rmtree(_output_path, ignore_errors=True)
+    api.run_gebu_zst(config_path, tmp_path)
 
-    #run the hydraring overflow workflow to generate the relevant results
-    _preprocessor_config_path = test_data.joinpath(project_folder, "preprocessor.config")
-    assert _preprocessor_config_path.exists()
-    api.run_gebu_zst(_preprocessor_config_path, _output_path)
+    expected_files = {
+        file.name
+        for pattern in ("GEBU_*.json", "ZST_*.json")
+        for file in reference_dir.glob(pattern)
+    }
+    assert expected_files, f"No reference GEBU/ZST results in {reference_dir}"
+    assert {file.name for file in output_dir.glob("*.json")} == expected_files
 
-    #compare the json file
-    for file in _output_path.rglob("*.json"):
-        _reference_file = test_data.joinpath(project_folder, file.relative_to(_output_path))
-        assert filecmp.cmp(file, _reference_file, shallow=False) == True
-
+    for filename in sorted(expected_files):
+        actual = json.loads((output_dir / filename).read_text())
+        expected = json.loads((reference_dir / filename).read_text())
+        np.testing.assert_equal(actual, expected, err_msg=filename)
 

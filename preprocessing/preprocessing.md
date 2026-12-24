@@ -35,6 +35,20 @@ Tot slot worden de resultaten gevalideerd, en worden deze weggeschreven naar de 
 
 ### Informatie voor stabiliteit
 
+### Regressietests voor GEBU/ZST
+
+Voer de gerichte tests uit met:
+
+```text
+pixi run -e test pytest tests/step2_mechanism_data/test_read_steentoets_file.py tests/workflows/test_bekleding_gebu_zst.py
+```
+
+De workflowtests gebruiken bestaande Q-variantinvoer en de lokale DiKErnel-executable.
+Ze schrijven naar tijdelijke mappen en vergelijken de volledige set GEBU/ZST-uitvoer
+inhoudelijk met de bestaande JSON-referenties, inclusief ontbrekende waarden en zonder
+numerieke toleranties. De snelle Steentoets-tests controleren de correctie van horizontale
+segmenten en ongeldige overschotten, zonder Excelbestanden of DiKErnel te gebruiken.
+
 ## Stap 3: het vullen van dijkvakspecifieke informatie
 * Teenlijn
 * Huizen
