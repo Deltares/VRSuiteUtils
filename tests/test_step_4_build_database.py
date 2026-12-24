@@ -222,7 +222,7 @@ def test_read_overflow_hydranl(traject: str, test_name: str, revetment: bool,  r
    _intermediate_dir = _test_data_dir.joinpath("decim_simple", "intermediate_results", "HR_results")
    mechanism_data = {"overflow": read_overflow_data(_intermediate_dir.joinpath("overflow"), False)}
 
-   assert mechanism_data["overflow"]["Beta"][0]==0.9771468439412871
+   assert mechanism_data["overflow"].loc['RW000', 'Beta'].min()==0.9771468439412871
 
 @pytest.mark.parametrize("traject,test_name", [pytest.param("38-1", "base", id="38-1 base river case with direct piping")])
 def test_direct_piping_input_written_to_database(traject: str, test_name: str, request: pytest.FixtureRequest):

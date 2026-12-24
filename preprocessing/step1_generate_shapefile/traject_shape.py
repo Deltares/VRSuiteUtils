@@ -19,12 +19,12 @@ class TrajectShape:
         if not NBWP_shape_path:
             # get from WFS
             wfs_nbpw = WebFeatureService(
-                url="https://geo.rijkswaterstaat.nl/services/ogc/wvp/ows/wfs",
+                url="https://geo.rijkswaterstaat.nl/services/ogc/wvp/nbpw/wfs",
                 # url="https://waterveiligheidsportaal.nl/geoserver/nbpw/ows/wfs",
                 version="1.1.0",
             )
             NBPW = gpd.read_file(
-                wfs_nbpw.getfeature("dijktrajecten", outputFormat="json")
+                wfs_nbpw.getfeature("nbpw_dijktrajecten_formeel", outputFormat="json")
             )
             logging.info("NBPW geladen van WFS server")
         else:
@@ -47,7 +47,6 @@ class TrajectShape:
         """
         self.NBPW_shape["geometry"] = self.NBPW_shape["geometry"].apply(
             lambda x: geometry.LineString(list(x.coords)[::-1]),
-            lambda y: geometry.LineString(list(y.coords)[::-1]),
         )
 
 
