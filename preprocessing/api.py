@@ -415,7 +415,7 @@ def run_gebu_zst(config_file: Path, results_folder: Path = None):
         output_path_qvar = Path(parameters['output_map_bekleding'])
 
     # print the parameters
-    _initialize_log_file(output_path, "Bekleding Q-variant")
+    _initialize_log_file(output_path_results, "Bekleding Q-variant")
 
     logging.info("De volgende parameters zijn gelezen uit het configuratiebestand:")
     logging.info(f" traject_id:              {traject_id}")

@@ -54,39 +54,50 @@ def read_steentoets_file(steentoetsFile, dwarsprofiel):
 
     # Give outer berms a very mild slope to prevent division by 0 later in the vrtool
     # check if tan_a is zero. If so, check if slope of previous and next segment are positive. If so, set tan_a to 0.001
-    # and lower previous Zb with (0.001 * Bsegment)/2 and increase next Zo with (0.001 * Bsegment)/2
+    # and raise Zb and the next Zo by tan_a * Bsegment
     # it is also possible that the revetment material changes on the outer slope. This results in 2 consecutive parts
     # with tan a = 0.0. In this case as well, the outer berm is adjusted to a very mild slope
 
     # check if toplaagtype is between 26.0 and 28.6, and overschot is larger than 10 (which happens in some input files,
     # where a large value is chosen to represent a nan value). If so, set overschot to 0.9 * D.
-    if df_profile['overschot'][(df_profile['toplaagtype'] >= 26.0) &
-                            (df_profile['toplaagtype'] <= 28.6) &
-                            (df_profile['overschot'] > 10)].any():
+    excess_thickness = (
+        df_profile['toplaagtype'].between(26.0, 28.6)
+        & (df_profile['overschot'] > 10)
+    )
+    if excess_thickness.any():
         print("Het overschot in het steentoetsbestand is groter dan 10 in de toplaagtype 26.0-28.6 voor dwarsprofiel {}."
               "Het overschot wordt voor het betreffende vak aangepast naar 0.9*D".format(dwarsprofiel))
-        df_profile['overschot'][(df_profile['toplaagtype'] >= 26.0) &
-                                (df_profile['toplaagtype'] <= 28.6) &
-                                (df_profile['overschot'] > 10)] = 0.9 * df_profile['D'][(df_profile['toplaagtype'] >= 26.0)
-                                                                                        & (df_profile['toplaagtype'] <= 28.6)
-                                                                                        & (df_profile['overschot'] > 10)]
+        df_profile.loc[excess_thickness, 'overschot'] = (
+            0.9 * df_profile.loc[excess_thickness, 'D']
+        )
 
     tan_a_corr = 0.001
     for i in range(1, len(df_profile)-1):
         if df_profile['tana'].iloc[i] == 0.0:
             if (df_profile['tana'].iloc[i - 1] > 0.0) & (df_profile['tana'].iloc[i + 1] > 0.0):
-                df_profile['tana'].iloc[i] = tan_a_corr
-                df_profile['Zb'].iloc[i] = df_profile['Zb'].iloc[i] + df_profile['tana'].iloc[i] * df_profile['Bsegment'].iloc[i]
-                df_profile['Zo'].iloc[i + 1] = df_profile['Zb'].iloc[i]
+                df_profile.loc[df_profile.index[i], 'tana'] = tan_a_corr
+                df_profile.loc[df_profile.index[i], 'Zb'] = (
+                    df_profile['Zb'].iloc[i]
+                    + df_profile['tana'].iloc[i] * df_profile['Bsegment'].iloc[i]
+                )
+                df_profile.loc[df_profile.index[i + 1], 'Zo'] = df_profile['Zb'].iloc[i]
             elif (df_profile['tana'].iloc[i - 1] > 0.0) & (df_profile['tana'].iloc[i + 1] == 0.0):
-                df_profile['tana'].iloc[i] = tan_a_corr
-                df_profile['tana'].iloc[i+1] = tan_a_corr
-                df_profile['Zb'].iloc[i] = df_profile['Zb'].iloc[i] + df_profile['tana'].iloc[i] * df_profile['Bsegment'].iloc[i]
-                df_profile['Zo'].iloc[i + 1] = df_profile['Zb'].iloc[i]
-                df_profile['Zb'].iloc[i + 1] = df_profile['Zo'].iloc[i + 1] + df_profile['tana'].iloc[i+1] * df_profile['Bsegment'].iloc[i+1]
+                df_profile.loc[df_profile.index[i], 'tana'] = tan_a_corr
+                df_profile.loc[df_profile.index[i + 1], 'tana'] = tan_a_corr
+                df_profile.loc[df_profile.index[i], 'Zb'] = (
+                    df_profile['Zb'].iloc[i]
+                    + df_profile['tana'].iloc[i] * df_profile['Bsegment'].iloc[i]
+                )
+                df_profile.loc[df_profile.index[i + 1], 'Zo'] = df_profile['Zb'].iloc[i]
+                df_profile.loc[df_profile.index[i + 1], 'Zb'] = (
+                    df_profile['Zo'].iloc[i + 1]
+                    + df_profile['tana'].iloc[i + 1] * df_profile['Bsegment'].iloc[i + 1]
+                )
                 # if i+2 exists: set Zo of i+2 equal to Zb of i+1
                 if i+2 < len(df_profile):
-                    df_profile['Zo'].iloc[i + 2] = df_profile['Zb'].iloc[i + 1]
+                    df_profile.loc[df_profile.index[i + 2], 'Zo'] = (
+                        df_profile['Zb'].iloc[i + 1]
+                    )
 
     # go backwards through df_profile. While last row has tana equal to 0 or negative, remove this row (unless tana of
     # the section in front is positive: because that is the crest
@@ -95,8 +106,11 @@ def read_steentoets_file(steentoetsFile, dwarsprofiel):
 
     # final check if to adjust the crest level if it exists
     if df_profile['tana'].iloc[-1] == 0.0:
-        df_profile['tana'].iloc[-1] = tan_a_corr
-        df_profile['Zb'].iloc[-1] = df_profile['Zo'].iloc[-1] + df_profile['tana'].iloc[-1] * df_profile['Bsegment'].iloc[-1]
+        df_profile.loc[df_profile.index[-1], 'tana'] = tan_a_corr
+        df_profile.loc[df_profile.index[-1], 'Zb'] = (
+            df_profile['Zo'].iloc[-1]
+            + df_profile['tana'].iloc[-1] * df_profile['Bsegment'].iloc[-1]
+        )
 
     df_profile_dict = df_profile.to_dict('list')
     for key in df_profile_dict.keys(): df_profile_dict[key] = np.array(df_profile_dict[key])

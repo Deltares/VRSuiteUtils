@@ -249,7 +249,7 @@ def fill_mechanisms(mechanism_data,
         for counter, header in enumerate(header_names):
             #check if header exists in row index
             if header in row.index:
-                if row[header] is not None:
+                if not pd.isna(row[header]):
                     MechanismPerSection.create(
                         section=section_data_id,
                         mechanism=Mechanism.select(Mechanism.id)
