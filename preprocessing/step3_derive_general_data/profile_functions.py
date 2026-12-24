@@ -19,9 +19,9 @@ class Traject:
     def get_traject_data(self, NBWP_shape_path=False):
         if not NBWP_shape_path:
             # get from WFS
-            wfs_nbpw = WebFeatureService(url='https://geo.rijkswaterstaat.nl/services/ogc/wvp/ows/wfs?version=1.1.0&request=GetCapabilities&Service=WFS',
+            wfs_nbpw = WebFeatureService(url='https://geo.rijkswaterstaat.nl/services/ogc/wvp/nbpw/wfs?request=GetCapabilities',
                                          version='1.1.0')
-            NBPW = gpd.read_file(wfs_nbpw.getfeature('dijktrajecten', outputFormat='json'))
+            NBPW = gpd.read_file(wfs_nbpw.getfeature('nbpw_dijktrajecten_formeel', outputFormat='json'))
             logging.info("NBPW geladen van WFS")
         else:
             NBPW = gpd.read_file(NBWP_shape_path)
@@ -38,7 +38,7 @@ class Traject:
                                 ValueError)
             
 
-        self.length = self.traject_shape.geometry[0].length[0]
+        self.length = self.traject_shape.geometry[0].length.sum()
         logging.info(f"Totale lengte traject: {self.length}")
         return self.traject_shape, self.length
 
